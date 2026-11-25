@@ -81,7 +81,7 @@ export const about = {
     titleLines: ["Verdict:", "Regression testing for LLM agents"],
     blurb:
       "Tells you whether a prompt change actually made an agent worse, or whether you're looking at sampling noise — using a paired bootstrap that refuses to answer when there aren't enough cases to support one.",
-    url: "https://verdict-pi-peach.vercel.app",
+    url: "https://verdict-demo.onrender.com",
     linkLabel: "Try it live",
   },
 };
@@ -100,7 +100,7 @@ export const projects: Project[] = [
     description:
       "An AI job-search assistant for international students. It pulls about 9,300 vacancies from public job-board APIs, matches employers to 147,002 UK, Dutch and Irish visa-sponsor records, and only says \u201clicensed sponsor\u201d when the register link is confirmed.",
     tech: ["Next.js", "TypeScript", "Supabase", "Vercel AI SDK"],
-    liveUrl: "https://h1bound.vercel.app",
+    liveUrl: "https://sponsorbound.onrender.com",
     githubUrl: "https://github.com/codewithsupra/h1bound",
     screenshot: "/sponsorbound.jpg",
     alt: "Sponsorbound — landing page with a map of licensed visa sponsors across the UK, Netherlands and Ireland",
@@ -113,7 +113,7 @@ export const projects: Project[] = [
     description:
       "Regression testing for LLM agents — a paired two-level bootstrap that separates a real quality drop from sampling noise, and withholds a verdict when it can't tell.",
     tech: ["TypeScript", "Node.js", "PostgreSQL", "Vitest"],
-    liveUrl: "https://verdict-pi-peach.vercel.app",
+    liveUrl: "https://verdict-demo.onrender.com",
     githubUrl: "https://github.com/codewithsupra/verdict",
     screenshot: "/verdict.jpg",
     alt: "Verdict — comparison of two prompt revisions with a confidence interval and verdict",
@@ -126,7 +126,7 @@ export const projects: Project[] = [
     description:
       "Reads your Gmail and where your browsing time went, then emails a ranked plan every morning. It drafts replies into Gmail but never sends mail, and a Chrome extension records time per site without page contents.",
     tech: ["Next.js", "TypeScript", "Neon Postgres", "Chrome extension"],
-    liveUrl: "https://daybrief-puce.vercel.app/demo",
+    liveUrl: "https://daybrief-supratim.netlify.app/demo",
     liveLabel: "Try the demo",
     githubUrl: "https://github.com/codewithsupra/daybrief",
     screenshot: "/daybrief.jpg",
@@ -153,7 +153,7 @@ export const projects: Project[] = [
     description:
       "A browser-based AI workbench: describe what you want, an agent assembles the files, and you edit them in a live CodeMirror editor beside an in-browser preview. There is a no-login playground to try it.",
     tech: ["Next.js", "Convex", "Clerk", "Inngest"],
-    liveUrl: "https://cairn-swart-beta.vercel.app/try",
+    liveUrl: "https://cairn-supratim.netlify.app/try",
     liveLabel: "Try without signing in",
     screenshot: "/cairn.jpg",
     alt: "Cairn — code editor with a live preview and an AI prompt bar",
