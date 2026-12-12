@@ -2,7 +2,7 @@
 // Every claim traces to a verified fact; every URL was loaded before it went in.
 
 export interface Project {
-  /** Stable key, used by the kiosk scene to place the project on its TV. */
+  /** Stable key, used by the arcade scene to place the project on its cabinet. */
   id: string;
   index: string;
   title: string;
@@ -12,7 +12,7 @@ export interface Project {
   /** Absent for projects with nothing to open in a browser (Termpilot is a CLI). */
   liveUrl?: string;
   liveLabel?: string;
-  /** Absent when the repository is private (Cairn). */
+  /** Absent when the repository is private (Cairn, Coin Pulse). */
   githubUrl?: string;
   /** Absent when there is no web page to capture; `diagram` is shown instead. */
   screenshot?: string;
@@ -35,7 +35,7 @@ export const about = {
   eyebrow: "About me",
   heading: "An engineer who proves guarantees instead of asserting them.",
   stats: [
-    { value: "5", label: "Live products, shipped in 2026" },
+    { value: "8", label: "Live products, shipped in 2026" },
     { value: "2", label: "Merged pull requests in Tiptap" },
     { value: "39K", label: "Stars on the repo they landed in" },
   ],
@@ -106,17 +106,18 @@ export const projects: Project[] = [
     alt: "Sponsorbound — landing page with a map of licensed visa sponsors across the UK, Netherlands and Ireland",
   },
   {
-    id: "verdict",
+    id: "mailmind",
     index: "02",
-    title: "Verdict",
-    tags: ["LLM Evals", "Statistics", "2026"],
+    title: "MailMind",
+    tags: ["AI", "Gmail API", "2026"],
     description:
-      "Regression testing for LLM agents — a paired two-level bootstrap that separates a real quality drop from sampling noise, and withholds a verdict when it can't tell.",
-    tech: ["TypeScript", "Node.js", "PostgreSQL", "Vitest"],
-    liveUrl: "https://verdict-demo.onrender.com",
-    githubUrl: "https://github.com/codewithsupra/verdict",
-    screenshot: "/verdict.jpg",
-    alt: "Verdict — comparison of two prompt revisions with a confidence interval and verdict",
+      "An AI mail client that keeps your Gmail in your own Postgres, so you can search it by meaning and ask it questions, with every answer citing the emails it came from. Gmail pushes changes through Pub/Sub, so it stays in sync without polling.",
+    tech: ["Next.js", "TypeScript", "Supabase pgvector", "Claude"],
+    liveUrl: "https://mailmind-iota.vercel.app",
+    liveLabel: "Try the demo",
+    githubUrl: "https://github.com/codewithsupra/mailmind",
+    screenshot: "/mailmind.jpg",
+    alt: "MailMind — sign-in card offering a one-click demo mailbox or Sign in with Google",
   },
   {
     id: "daybrief",
@@ -133,17 +134,17 @@ export const projects: Project[] = [
     alt: "Daybrief — dashboard with today's plan, attention chart and emails waiting on a reply",
   },
   {
-    id: "persona",
+    id: "pawk9",
     index: "04",
-    title: "Persona Assist",
-    tags: ["AI agent", "Telegram", "2026"],
+    title: "PawK9",
+    tags: ["SaaS", "Payments", "2026"],
     description:
-      "A Claude assistant that lives in Telegram. It looks up live data and builds files in a private sandbox per user, and every message passes a webhook-secret, sender and billing check before it reaches the model.",
-    tech: ["Hono", "TypeScript", "Neon Postgres", "Clerk"],
-    liveUrl: "https://ai-assistant-d2gc.onrender.com",
-    githubUrl: "https://github.com/codewithsupra/ai-assistant",
-    screenshot: "/persona.jpg",
-    alt: "Persona Assist — landing page with an example Telegram conversation",
+      "A pet-daycare dashboard that takes paid bookings through Stripe Connect. A booking is confirmed only by Stripe's webhook after checking the exact amount, duplicate payments are refunded automatically, and row locks stop two requests booking the same stay.",
+    tech: ["Next.js", "TypeScript", "Prisma", "Stripe Connect"],
+    liveUrl: "https://pawk9-supratim.netlify.app",
+    githubUrl: "https://github.com/codewithsupra/pawk9",
+    screenshot: "/pawk9.jpg",
+    alt: "PawK9 — landing page with the pet dashboard and a Get Started button",
   },
   {
     id: "cairn",
@@ -159,8 +160,46 @@ export const projects: Project[] = [
     alt: "Cairn — code editor with a live preview and an AI prompt bar",
   },
   {
-    id: "termpilot",
+    id: "verdict",
     index: "06",
+    title: "Verdict",
+    tags: ["LLM Evals", "Statistics", "2026"],
+    description:
+      "Regression testing for LLM agents — a paired two-level bootstrap that separates a real quality drop from sampling noise, and withholds a verdict when it can't tell.",
+    tech: ["TypeScript", "Node.js", "PostgreSQL", "Vitest"],
+    liveUrl: "https://verdict-demo.onrender.com",
+    githubUrl: "https://github.com/codewithsupra/verdict",
+    screenshot: "/verdict.jpg",
+    alt: "Verdict — comparison of two prompt revisions with a confidence interval and verdict",
+  },
+  {
+    id: "coinpulse",
+    index: "07",
+    title: "Coin Pulse",
+    tags: ["Real-time data", "2026"],
+    description:
+      "A crypto market tracker on CoinGecko data: candlestick charts, trending coins, categories, search and a currency converter. Coin pages stream live prices, trades and candles over a WebSocket, while the rest is cached on the server for a minute.",
+    tech: ["Next.js", "TypeScript", "WebSockets", "Lightweight Charts"],
+    liveUrl: "https://coin-pulse-supratim.netlify.app",
+    screenshot: "/coinpulse.jpg",
+    alt: "Coin Pulse — Bitcoin candlestick chart beside a list of trending coins",
+  },
+  {
+    id: "persona",
+    index: "08",
+    title: "Persona Assist",
+    tags: ["AI agent", "Telegram", "2026"],
+    description:
+      "A Claude assistant that lives in Telegram. It looks up live data and builds files in a private sandbox per user, and every message passes a webhook-secret, sender and billing check before it reaches the model.",
+    tech: ["Hono", "TypeScript", "Neon Postgres", "Clerk"],
+    liveUrl: "https://ai-assistant-d2gc.onrender.com",
+    githubUrl: "https://github.com/codewithsupra/ai-assistant",
+    screenshot: "/persona.jpg",
+    alt: "Persona Assist — landing page with an example Telegram conversation",
+  },
+  {
+    id: "termpilot",
+    index: "09",
     title: "Termpilot",
     tags: ["AI agent", "CLI", "2026"],
     description:
@@ -254,7 +293,7 @@ export const site = {
   logo: "SS",
   title: "Supratim Sarkar — Software Engineer",
   description:
-    "Software engineer building AI products that stay honest when things go wrong. Five live products, shipped in 2026.",
+    "Software engineer building AI products that stay honest when things go wrong. Eight live products, shipped in 2026.",
   githubUrl: "https://github.com/codewithsupra",
   navLinks: [
     { label: "About", href: "#about" },

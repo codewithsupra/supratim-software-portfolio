@@ -16,7 +16,7 @@ Every claim traces to a verified fact; every URL was loaded before it went in.
 
 ### Stats
 
-- **5** — Live products, shipped in 2026
+- **8** — Live products, shipped in 2026
 - **2** — Merged pull requests in Tiptap
 - **39K** — Stars on the repo they landed in (39,070 on 2026-11-18)
 
@@ -45,21 +45,25 @@ I'm looking for a junior or mid-level role on a team that cares about the parts 
 ### Now Panel
 **Label:** Now building · **Title:** Verdict: Regression testing for LLM agents
 **Blurb:** Tells you whether a prompt change actually made an agent worse, or whether you're looking at sampling noise — using a paired bootstrap that refuses to answer when there aren't enough cases to support one.
-**URL:** https://verdict-pi-peach.vercel.app · **Link label:** Try it live
+**URL:** https://verdict-demo.onrender.com · **Link label:** Try it live
 
 ## Projects
 
-Six projects, chosen by Supratim on 2026-11-18. Order is intentional. Every
-URL returned 200 on 2026-11-18. Facts come from each project's README.
+Nine projects, chosen by Supratim on 2026-12-12. Every URL returned 200 on
+2026-12-12. Facts come from each project's README or, for Coin Pulse (private
+repo), from its code.
 
 | # | Title | Tags | Live | GitHub | Screenshot |
 |---|---|---|---|---|---|
-| 01 | Sponsorbound | AI · Data pipeline · 2026 | https://h1bound.vercel.app | codewithsupra/h1bound | `/sponsorbound.jpg` |
-| 02 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-pi-peach.vercel.app | codewithsupra/verdict | `/verdict.jpg` |
-| 03 | Daybrief | AI · Gmail API · 2026 | https://daybrief-puce.vercel.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
-| 04 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
-| 05 | Cairn | AI · Code editor · 2026 | https://cairn-swart-beta.vercel.app/try ("Try without signing in") | private repo, no link | `/cairn.jpg` |
-| 06 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
+| 01 | Sponsorbound | AI · Data pipeline · 2026 | https://sponsorbound.onrender.com | codewithsupra/h1bound | `/sponsorbound.jpg` |
+| 02 | MailMind | AI · Gmail API · 2026 | https://mailmind-iota.vercel.app ("Try the demo") | codewithsupra/mailmind | `/mailmind.jpg` |
+| 03 | Daybrief | AI · Gmail API · 2026 | https://daybrief-supratim.netlify.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
+| 04 | PawK9 | SaaS · Payments · 2026 | https://pawk9-supratim.netlify.app | codewithsupra/pawk9 | `/pawk9.jpg` |
+| 05 | Cairn | AI · Code editor · 2026 | https://cairn-supratim.netlify.app/try ("Try without signing in") | private repo, no link | `/cairn.jpg` |
+| 06 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-demo.onrender.com | codewithsupra/verdict | `/verdict.jpg` |
+| 07 | Coin Pulse | Real-time data · 2026 | https://coin-pulse-supratim.netlify.app | private repo, no link | `/coinpulse.jpg` |
+| 08 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
+| 09 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
 
 Termpilot must always carry its credit: "Built by following Code with
 Antonio's nightcode tutorial; the README lists what I added or changed."
