@@ -32,16 +32,16 @@ function External({ href, children }: { href: string; children: React.ReactNode 
 function WorkList() {
   return (
     <div>
-      <p className="text-muted">Six things I built in 2026. Each one is on a set behind the counter.</p>
+      <p className="text-muted">Nine things I built in 2026. Each one is on a cabinet in the arcade.</p>
       <ul className="mt-6 grid gap-2">
         {projects.map((p) => (
           <li key={p.id}>
             <button
               type="button"
               onClick={() => go(`project:${p.id}`)}
-              onMouseEnter={() => setState({ hover: `tv-${p.id}` })}
+              onMouseEnter={() => setState({ hover: `cab-${p.id}` })}
               onMouseLeave={() => setState({ hover: null })}
-              onFocus={() => setState({ hover: `tv-${p.id}` })}
+              onFocus={() => setState({ hover: `cab-${p.id}` })}
               onBlur={() => setState({ hover: null })}
               className="group grid w-full grid-cols-[2.5rem_1fr] items-baseline gap-x-3 rounded-card border border-fg/10 px-4 py-3 text-left transition-colors hover:border-accent/50"
             >
@@ -212,12 +212,12 @@ export function Panel() {
                   ← All work
                 </button>
               ) : (
-                <span className="mono-label text-muted">Supratim&apos;s repairs</span>
+                <span className="mono-label text-muted">Supratim&apos;s arcade</span>
               )}
               <button
                 type="button"
                 onClick={() => go("overview")}
-                aria-label="Close and return to the kiosk"
+                aria-label="Close and return to the arcade"
                 className="mono-label rounded-full border border-fg/15 px-3 py-1.5 text-muted hover:border-accent/50 hover:text-accent"
               >
                 Close
