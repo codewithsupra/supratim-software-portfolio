@@ -6,17 +6,33 @@
    apply. */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import { about } from "@/lib/content";
+import { about, hero } from "@/lib/content";
 import { Hotspot } from "./hotspot";
 import { glowMap, mats } from "./materials";
 import { k } from "./palette";
 import { makeScreenMaterial } from "./screen-material";
-import { drawnTexture, floorAlpha, font, MONO, neon } from "./textures";
-import { COUNTER_TOP, MAILBOX, PLAQUE, RADIO, SIGNPOST, TV, TV_Z, tvs, type TvSlot, type V3 } from "./layout";
-import { fx, useKiosk } from "./store";
+import { carpetTexture, drawnTexture, floorAlpha, font, MONO, neon } from "./textures";
+import {
+  BACK_Z,
+  CAB,
+  CHANGER,
+  COUNTER,
+  COUNTER_ROT,
+  JUKEBOX,
+  JUKEBOX_ROT,
+  LEFT_X,
+  ROOM,
+  SCOREBOARD,
+  SCREEN,
+  SIGNS_X,
+  cabinets,
+  type CabinetSlot,
+  type V3,
+} from "./layout";
+import { fx, useKiosk, type Station } from "./store";
 
 type M = THREE.Material;
 
@@ -36,7 +52,7 @@ function Cyl({ a, p, r, m, seg = 20 }: { a: [number, number, number]; p: V3; r?:
   );
 }
 
-/** Deterministic noise so the city and dust are the same on every load. */
+/** Deterministic noise so the dust is the same on every load. */
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -45,10 +61,18 @@ function rng(seed: number) {
   };
 }
 
+/** Neon colour for each cabinet's marquee and side stripes, cycled. */
+const MARQUEE = [
+  { hex: k.neonPink, mat: "neonPink" },
+  { hex: k.neonYellow, mat: "neonYellow" },
+  { hex: k.neonGreen, mat: "neonGreen" },
+  { hex: k.neonOrange, mat: "neonOrange" },
+  { hex: k.neonViolet, mat: "neonViolet" },
+] as const;
+
 /* ------------------------------------------------------------------ floor */
 
 export function Floor() {
-  const { gl } = useThree();
   const reflector = useMemo(() => {
     const res = fx.coarse ? 512 : 1024;
     const r = new Reflector(new THREE.PlaneGeometry(60, 60), {
@@ -60,15 +84,17 @@ export function Floor() {
     r.rotation.x = -Math.PI / 2;
     return r;
   }, []);
-  const top = useMemo(() => {
-    return new THREE.MeshStandardMaterial({
-      color: k.floor,
-      transparent: true,
-      alphaMap: floorAlpha(),
-      roughness: 0.9,
-      metalness: 0,
-    });
-  }, []);
+  const top = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: k.floor,
+        transparent: true,
+        alphaMap: floorAlpha(),
+        roughness: 0.9,
+        metalness: 0,
+      }),
+    [],
+  );
   useEffect(
     () => () => {
       reflector.geometry.dispose();
@@ -77,7 +103,6 @@ export function Floor() {
     },
     [reflector],
   );
-  void gl;
   return (
     <>
       <primitive object={reflector} />
@@ -88,86 +113,69 @@ export function Floor() {
   );
 }
 
-/* ------------------------------------------------------------------ kiosk shell */
+/* ------------------------------------------------------------------ the room */
 
-export function Kiosk() {
+export function ArcadeRoom() {
   const m = mats();
+  const w = ROOM.x1 - ROOM.x0;
+  const d = ROOM.z1 - ROOM.z0;
+  const cx = (ROOM.x0 + ROOM.x1) / 2;
+  const cz = (ROOM.z0 + ROOM.z1) / 2;
+  const carpet = useMemo(() => {
+    const map = carpetTexture({ base: k.carpet, marks: [k.neonPink, k.neonViolet, k.neonYellow, k.prizeB] });
+    map.repeat.set(w / 1.3, d / 1.3);
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, transparent: true, opacity: 0.97 });
+  }, [w, d]);
   const sign = useMemo(
     () =>
       glowMap(
-        drawnTexture(1400, 300, (ctx, w, h) => {
-          neon(ctx, "SUPRATIM'S", w / 2, h * 0.38, font(600, 150), k.neonPink, 26);
-          neon(ctx, "REPAIRS  ·  BUGS  ·  SYSTEMS  ·  AI", w / 2, h * 0.8, font(500, 54), k.neonViolet, 16);
+        drawnTexture(1400, 300, (ctx, cw, ch) => {
+          neon(ctx, "SUPRATIM'S ARCADE", cw / 2, ch * 0.4, font(600, 130), k.neonPink, 26);
+          neon(ctx, "BUILDS  ·  SYSTEMS  ·  AI", cw / 2, ch * 0.82, font(500, 54), k.neonViolet, 16);
         }),
         1.5,
       ),
     [],
   );
-  const awning = useMemo(() => Array.from({ length: 13 }, (_, i) => i), []);
-
   return (
     <group>
-      {/* platform */}
-      <Box s={[3.5, 0.12, 2.35]} p={[0, 0.06, 0]} m={m.trim} />
-      {/* back and left walls, right half wall */}
-      <Box s={[3.3, 2.6, 0.1]} p={[0, 1.36, -1.0]} m={m.wall} />
-      <Box s={[0.1, 2.6, 2.05]} p={[-1.62, 1.36, -0.02]} m={m.wallDark} />
-      <Box s={[0.08, 1.0, 1.9]} p={[1.62, 0.62, -0.05]} m={m.wallDark} />
-      {/* pillars */}
-      <Box s={[0.1, 2.6, 0.1]} p={[-1.62, 1.36, 1.02]} m={m.trim} />
-      <Box s={[0.1, 2.6, 0.1]} p={[1.62, 1.36, 1.02]} m={m.trim} />
-      <Box s={[0.1, 2.6, 0.1]} p={[1.62, 1.36, -1.0]} m={m.trim} />
-      {/* neon tubes up the front pillars and along the roof edge */}
-      <Box s={[0.03, 2.4, 0.03]} p={[-1.56, 1.36, 1.085]} m={m.neonPink} />
-      <Box s={[0.03, 2.4, 0.03]} p={[1.56, 1.36, 1.085]} m={m.neonPink} />
-      <Box s={[3.95, 0.035, 0.035]} p={[0, 2.6, 1.36]} m={m.neonViolet} />
-      {/* counter */}
-      <Box s={[3.22, 0.98, 0.12]} p={[0, 0.6, 0.92]} m={m.counter} />
-      <Box s={[3.34, 0.06, 0.58]} p={[0, COUNTER_TOP, 0.68]} m={m.wood} />
-      <Box s={[3.2, 0.025, 0.025]} p={[0, COUNTER_TOP - 0.06, 0.985]} m={m.neonPink} />
-      {[0.32, 0.55, 0.78].map((y) => (
-        <Box key={y} s={[3.0, 0.03, 0.02]} p={[0, y, 0.985]} m={m.wallDark} />
-      ))}
-      {/* shelves the sets stand on */}
-      <Box s={[3.1, 0.05, 0.62]} p={[0, 1.07, TV_Z]} m={m.wood} />
-      <Box s={[3.1, 0.05, 0.62]} p={[0, 1.76, TV_Z]} m={m.wood} />
-      {/* roof */}
-      <Box s={[3.95, 0.12, 2.7]} p={[0, 2.7, 0.02]} r={[-0.05, 0, 0]} m={m.wallDark} />
-      {/* awning */}
-      {awning.map((i) => (
-        <mesh key={i} position={[-1.8 + i * 0.3, 2.46, 1.42]} rotation={[0.5, 0, 0]} material={i % 2 ? m.awningB : m.awningA}>
-          <boxGeometry args={[0.3, 0.02, 0.5]} />
-        </mesh>
-      ))}
-      {/* sign */}
-      <Box s={[0.06, 0.4, 0.06]} p={[-1.1, 2.9, 0.85]} m={m.metal} />
-      <Box s={[0.06, 0.4, 0.06]} p={[1.1, 2.9, 0.85]} m={m.metal} />
-      <Box s={[2.95, 0.66, 0.12]} p={[0, 3.2, 0.85]} m={m.wallDark} />
-      <Box s={[3.0, 0.03, 0.14]} p={[0, 3.545, 0.85]} m={m.neonViolet} />
-      <mesh position={[0, 3.2, 0.915]} material={sign}>
-        <planeGeometry args={[2.8, 0.6]} />
+      {/* carpet */}
+      <mesh rotation-x={-Math.PI / 2} position={[cx, 0.008, cz]} material={carpet}>
+        <planeGeometry args={[w, d]} />
       </mesh>
-      {/* roof clutter: an AC unit and a water tank */}
-      <Box s={[0.62, 0.36, 0.42]} p={[0.9, 2.95, -0.6]} m={m.metal} />
-      <mesh position={[0.9, 2.95, -0.385]} material={m.black}>
-        <circleGeometry args={[0.13, 24]} />
+      {/* walls */}
+      <Box s={[w + 0.12, ROOM.h, 0.12]} p={[cx - 0.06, ROOM.h / 2, BACK_Z - 0.06]} m={m.wall} />
+      <Box s={[0.12, ROOM.h, d]} p={[LEFT_X - 0.06, ROOM.h / 2, cz]} m={m.wallDark} />
+      {/* skirting */}
+      <Box s={[w, 0.12, 0.03]} p={[cx, 0.06, BACK_Z + 0.015]} m={m.trim} />
+      <Box s={[0.03, 0.12, d]} p={[LEFT_X + 0.015, 0.06, cz]} m={m.trim} />
+      {/* neon strips: along the top of both walls, and a band just above the cabinets */}
+      <Box s={[w, 0.035, 0.035]} p={[cx, ROOM.h - 0.06, BACK_Z + 0.03]} m={m.neonPink} />
+      <Box s={[0.035, 0.035, d]} p={[LEFT_X + 0.03, ROOM.h - 0.06, cz]} m={m.neonViolet} />
+      <Box s={[3.95, 0.025, 0.025]} p={[-0.55, 2.12, BACK_Z + 0.03]} m={m.neonYellow} />
+      <Box s={[0.025, 0.025, d - 0.2]} p={[LEFT_X + 0.03, 2.12, cz]} m={m.neonOrange} />
+      {/* a vertical tube on the open corner */}
+      <Box s={[0.035, ROOM.h - 0.1, 0.035]} p={[ROOM.x1 - 0.03, ROOM.h / 2, BACK_Z + 0.03]} m={m.neonPink} />
+      {/* main sign over the back row */}
+      <Box s={[3.5, 0.78, 0.05]} p={[-0.55, 2.66, BACK_Z + 0.03]} m={m.wallDark} />
+      <mesh position={[-0.55, 2.66, BACK_Z + 0.06]} material={sign}>
+        <planeGeometry args={[3.4, 0.73]} />
       </mesh>
-      <Cyl a={[0.28, 0.28, 0.62]} p={[-0.95, 3.07, -0.55]} m={m.trim} />
     </group>
   );
 }
 
-/* ------------------------------------------------------------------ tv wall */
+/* ------------------------------------------------------------------ cabinets = work */
 
 function terminalTexture(): THREE.CanvasTexture {
-  return drawnTexture(640, 480, (ctx, w, h) => {
+  return drawnTexture(640, 440, (ctx, w, h) => {
     ctx.fillStyle = "#03020a";
     ctx.fillRect(0, 0, w, h);
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.font = `600 34px ${MONO}`;
     ctx.fillStyle = k.accent;
-    ctx.fillText("termpilot", 40, 44);
+    ctx.fillText("termpilot", 40, 40);
     ctx.font = `400 24px ${MONO}`;
     const lines: [string, string][] = [
       ["mode", "Build · Plan"],
@@ -177,17 +185,17 @@ function terminalTexture(): THREE.CanvasTexture {
     ];
     lines.forEach(([a, b], i) => {
       ctx.fillStyle = k.inkMuted;
-      ctx.fillText(a, 40, 130 + i * 50);
+      ctx.fillText(a, 40, 120 + i * 50);
       ctx.fillStyle = k.ink;
-      ctx.fillText(b, 170, 130 + i * 50);
+      ctx.fillText(b, 170, 120 + i * 50);
     });
     ctx.fillStyle = k.accent;
-    ctx.fillText("›", 40, 360);
-    ctx.fillRect(70, 362, 16, 28);
+    ctx.fillText("›", 40, 340);
+    ctx.fillRect(70, 342, 16, 28);
   });
 }
 
-function useScreenTexture(slot: TvSlot): { tex: THREE.Texture | null; fit: THREE.Vector2 } {
+function useScreenTexture(slot: CabinetSlot): { tex: THREE.Texture | null; fit: THREE.Vector2 } {
   const shot = slot.project.screenshot;
   // A project with no web page (Termpilot) gets a drawn terminal instead of a screenshot.
   const drawn = useMemo(() => (shot ? null : terminalTexture()), [shot]);
@@ -203,9 +211,9 @@ function useScreenTexture(slot: TvSlot): { tex: THREE.Texture | null; fit: THREE
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       const img = t.image as { width: number; height: number };
-      const screenAspect = 0.6 / 0.46;
+      const screenAspect = SCREEN.w / SCREEN.h;
       const imgAspect = img.width / img.height;
-      // Crop the sides of a wide screenshot rather than squashing it into the 4:3 tube.
+      // Crop the sides of a wide screenshot rather than squashing it onto the screen.
       if (imgAspect > screenAspect) fit.set(screenAspect / imgAspect, 1);
       tex = t;
       setLoaded(t);
@@ -218,10 +226,11 @@ function useScreenTexture(slot: TvSlot): { tex: THREE.Texture | null; fit: THREE
   return { tex: drawn ?? loaded, fit };
 }
 
-function Tv({ slot }: { slot: TvSlot }) {
+function Cabinet({ slot }: { slot: CabinetSlot }) {
   const m = mats();
   const { tex, fit } = useScreenTexture(slot);
-  const hovered = useKiosk((s) => s.hover === `tv-${slot.project.id}`);
+  const hovered = useKiosk((s) => s.hover === `cab-${slot.project.id}`);
+  const tint = MARQUEE[slot.index % MARQUEE.length]!;
   const screen = useMemo(() => {
     if (!tex) return null;
     const mat = makeScreenMaterial(tex, fit);
@@ -229,19 +238,23 @@ function Tv({ slot }: { slot: TvSlot }) {
     return mat;
   }, [tex, fit, slot.index]);
   useEffect(() => () => screen?.dispose(), [screen]);
-  const label = useMemo(
+  const marquee = useMemo(
     () =>
       glowMap(
-        drawnTexture(512, 64, (ctx, w, h) => {
-          ctx.font = font(600, 38);
+        drawnTexture(640, 200, (ctx, w, h) => {
+          ctx.fillStyle = "rgba(8,6,18,0.94)";
+          ctx.fillRect(0, 0, w, h);
+          const title = slot.project.title.toUpperCase();
+          const size = title.length > 10 ? 64 : 78;
+          neon(ctx, title, w / 2, h * 0.48, font(700, size), tint.hex, 14);
+          ctx.font = `500 26px ${MONO}`;
+          ctx.fillStyle = k.inkMuted;
           ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = k.ink;
-          ctx.fillText(`${slot.project.index}  ${slot.project.title.toUpperCase()}`, w / 2, h / 2 + 2);
+          ctx.fillText(`PLAYER ${slot.project.index}`, w / 2, h * 0.86);
         }),
         0.8,
       ),
-    [slot.project.index, slot.project.title],
+    [slot.project.index, slot.project.title, tint.hex],
   );
 
   useFrame((state, dt) => {
@@ -252,215 +265,286 @@ function Tv({ slot }: { slot: TvSlot }) {
     h.value += ((hovered ? 1 : 0) - h.value) * Math.min(1, dt * 8);
   });
 
-  const housing = m.crt[slot.index % 3]!;
-  const front = TV.d / 2;
+  const body = m.cab[slot.index % m.cab.length]!;
+  const stripe = m.stripes[tint.mat];
+  const { w, d } = CAB;
+  const front = d / 2;
   return (
-    <Hotspot
-      id={`tv-${slot.project.id}`}
-      label={slot.project.title}
-      station={`project:${slot.project.id}`}
-      halo={{ size: [TV.w + 0.07, TV.h + 0.07, 0.03], pos: [slot.x, slot.y, TV_Z + front + 0.03] }}
-    >
-      <group position={[slot.x, slot.y, TV_Z]}>
-        <mesh material={housing}>
-          <boxGeometry args={[TV.w, TV.h, TV.d]} />
+    <group position={[slot.x, 0, slot.z]} rotation={[0, slot.rot, 0]}>
+      <Hotspot
+        id={`cab-${slot.project.id}`}
+        label={slot.project.title}
+        station={`project:${slot.project.id}`}
+        halo={{ size: [w + 0.06, 1.98, 0.02], pos: [0, 1.0, front + 0.09] }}
+      >
+        {/* lower body and the screen housing set back above it */}
+        <Box s={[w, 0.95, d]} p={[0, 0.475, 0]} m={body} />
+        <Box s={[w, 0.78, d * 0.78]} p={[0, 0.95 + 0.39, -d * 0.11]} m={body} />
+        {/* bezel and screen, tilted back a little */}
+        <group position={[0, CAB.screenY, CAB.screenZ - 0.02]} rotation={[-0.1, 0, 0]}>
+          <Box s={[SCREEN.w + 0.06, SCREEN.h + 0.06, 0.02]} p={[0, 0, 0]} m={m.bezel} />
+          <mesh position={[0, 0, 0.012]} material={screen ?? m.screenOff}>
+            <planeGeometry args={[SCREEN.w, SCREEN.h]} />
+          </mesh>
+        </group>
+        {/* control panel: joystick and two buttons */}
+        <group position={[0, 1.0, front + 0.04]} rotation={[-0.38, 0, 0]}>
+          <Box s={[w, 0.07, 0.3]} p={[0, 0, 0]} m={m.bezel} />
+          <Cyl a={[0.012, 0.012, 0.09]} p={[-0.16, 0.08, 0.02]} m={m.chrome} />
+          <mesh position={[-0.16, 0.135, 0.02]} material={m.button}>
+            <sphereGeometry args={[0.03, 16, 16]} />
+          </mesh>
+          <Cyl a={[0.026, 0.026, 0.02]} p={[0.06, 0.045, 0.03]} m={m.button} />
+          <Cyl a={[0.026, 0.026, 0.02]} p={[0.15, 0.045, -0.01]} m={stripe} />
+        </group>
+        {/* marquee and cap */}
+        <Box s={[w, 0.24, 0.3]} p={[0, 1.85, 0.06]} m={body} />
+        <mesh position={[0, 1.85, 0.211]} material={marquee}>
+          <planeGeometry args={[w - 0.04, 0.2]} />
         </mesh>
-        <mesh position={[0, 0, -TV.d * 0.55]} material={housing}>
-          <boxGeometry args={[TV.w * 0.66, TV.h * 0.7, TV.d * 0.5]} />
-        </mesh>
-        <mesh position={[-0.07, 0, front + 0.004]} material={m.bezel}>
-          <boxGeometry args={[0.66, 0.52, 0.012]} />
-        </mesh>
-        <mesh position={[-0.07, 0, front + 0.012]} material={screen ?? m.screenOff}>
-          <planeGeometry args={[0.6, 0.46]} />
-        </mesh>
-        <Cyl a={[0.03, 0.03, 0.03]} p={[0.33, 0.12, front + 0.01]} r={[Math.PI / 2, 0, 0]} m={m.black} />
-        <Cyl a={[0.025, 0.025, 0.03]} p={[0.33, -0.02, front + 0.01]} r={[Math.PI / 2, 0, 0]} m={m.black} />
-        <Box s={[0.08, 0.012, 0.01]} p={[0.33, -0.16, front + 0.006]} m={m.bezel} />
-        <mesh position={[0, -TV.h / 2 + 0.035, front + 0.014]} material={label}>
-          <planeGeometry args={[0.56, 0.07]} />
-        </mesh>
-      </group>
-    </Hotspot>
+        <Box s={[w + 0.02, 0.03, 0.32]} p={[0, 1.985, 0.06]} m={m.black} />
+        {/* neon edge stripes up both front corners */}
+        <Box s={[0.014, 1.8, 0.014]} p={[-w / 2 - 0.004, 1.0, front - 0.01]} m={stripe} />
+        <Box s={[0.014, 1.8, 0.014]} p={[w / 2 + 0.004, 1.0, front - 0.01]} m={stripe} />
+        {/* coin door */}
+        <Box s={[0.26, 0.3, 0.01]} p={[0, 0.5, front + 0.005]} m={m.trim} />
+        <Box s={[0.03, 0.065, 0.008]} p={[-0.06, 0.56, front + 0.012]} m={m.coin} />
+        <Box s={[0.03, 0.065, 0.008]} p={[0.06, 0.56, front + 0.012]} m={m.coin} />
+        <Box s={[w, 0.08, 0.01]} p={[0, 0.04, front + 0.005]} m={m.black} />
+      </Hotspot>
+    </group>
   );
 }
 
-export function TvWall() {
+export function Cabinets() {
   return (
     <>
-      {tvs.map((slot) => (
-        <Tv key={slot.project.id} slot={slot} />
+      {cabinets.map((slot) => (
+        <Cabinet key={slot.project.id} slot={slot} />
       ))}
     </>
   );
 }
 
-/* ------------------------------------------------------------------ radio = about */
+/* ------------------------------------------------------------------ jukebox = about */
 
-export function Radio() {
+export function Jukebox() {
   const m = mats();
-  const [x, y, z] = RADIO;
-  return (
-    <Hotspot id="radio" label="About me" station="about" halo={{ size: [0.66, 0.48, 0.34], pos: [x, y + 0.2, z] }}>
-      <group position={[x, y + 0.16, z]}>
-        <mesh material={m.radio}>
-          <boxGeometry args={[0.56, 0.3, 0.22]} />
-        </mesh>
-        <mesh position={[-0.12, 0, 0.111]} material={m.bezel}>
-          <circleGeometry args={[0.105, 32]} />
-        </mesh>
-        <mesh position={[-0.12, 0, 0.113]} material={m.metal}>
-          <ringGeometry args={[0.098, 0.11, 32]} />
-        </mesh>
-        <mesh position={[0.15, 0.05, 0.112]} material={m.dial}>
-          <planeGeometry args={[0.18, 0.07]} />
-        </mesh>
-        <Cyl a={[0.028, 0.028, 0.03]} p={[0.1, -0.08, 0.12]} r={[Math.PI / 2, 0, 0]} m={m.black} />
-        <Cyl a={[0.028, 0.028, 0.03]} p={[0.2, -0.08, 0.12]} r={[Math.PI / 2, 0, 0]} m={m.black} />
-        <Cyl a={[0.006, 0.006, 0.42]} p={[-0.2, 0.33, -0.04]} r={[0, 0, 0.35]} m={m.metal} />
-        <mesh position={[-0.27, 0.53, -0.04]} material={m.tip}>
-          <sphereGeometry args={[0.014, 12, 12]} />
-        </mesh>
-        <mesh position={[0, 0.17, 0]} rotation={[0, 0, 0]} material={m.metal}>
-          <torusGeometry args={[0.12, 0.012, 8, 24, Math.PI]} />
-        </mesh>
-      </group>
-    </Hotspot>
-  );
-}
-
-/* ------------------------------------------------------------------ workbench clutter */
-
-export function Bench() {
-  const m = mats();
-  const y = COUNTER_TOP + 0.03;
-  return (
-    <group>
-      {/* circuit board with chips */}
-      <Box s={[0.42, 0.012, 0.28]} p={[-0.25, y + 0.006, 0.66]} r={[0, 0.2, 0]} m={m.pcb} />
-      <Box s={[0.08, 0.02, 0.06]} p={[-0.3, y + 0.02, 0.64]} r={[0, 0.2, 0]} m={m.chip} />
-      <Box s={[0.05, 0.02, 0.05]} p={[-0.17, y + 0.02, 0.7]} r={[0, 0.2, 0]} m={m.chip} />
-      {/* soldering iron on its stand */}
-      <mesh position={[0.18, y + 0.05, 0.7]} rotation={[0, 0.4, 0]} material={m.metal}>
-        <torusGeometry args={[0.04, 0.008, 8, 20]} />
-      </mesh>
-      <Cyl a={[0.012, 0.006, 0.3]} p={[0.18, y + 0.08, 0.62]} r={[1.25, 0, 0.4]} m={m.black} />
-      {/* desk lamp */}
-      <Cyl a={[0.07, 0.08, 0.025]} p={[0.55, y + 0.012, 0.58]} m={m.black} />
-      <Cyl a={[0.008, 0.008, 0.34]} p={[0.57, y + 0.18, 0.56]} r={[0, 0, -0.25]} m={m.metal} />
-      <mesh position={[0.62, y + 0.33, 0.62]} rotation={[0.6, 0, -0.5]} material={m.black}>
-        <coneGeometry args={[0.07, 0.1, 20, 1, true]} />
-      </mesh>
-      <mesh position={[0.625, y + 0.3, 0.645]} material={m.bulb}>
-        <sphereGeometry args={[0.025, 12, 12]} />
-      </mesh>
-      {/* toolbox */}
-      <Box s={[0.46, 0.2, 0.24]} p={[1.0, y + 0.1, 0.66]} m={m.toolbox} />
-      <Box s={[0.48, 0.03, 0.26]} p={[1.0, y + 0.215, 0.66]} m={m.toolbox} />
-      <mesh position={[1.0, y + 0.27, 0.66]} material={m.metal}>
-        <torusGeometry args={[0.07, 0.01, 8, 20, Math.PI]} />
-      </mesh>
-    </group>
-  );
-}
-
-/* ------------------------------------------------------------------ tiptap lightbox = open source */
-
-export function Plaque() {
-  const m = mats();
-  const [x, y, z] = PLAQUE;
-  const face = useMemo(
+  const [x, , z] = JUKEBOX;
+  const selection = useMemo(
     () =>
       glowMap(
-        drawnTexture(720, 440, (ctx, w, h) => {
-          ctx.fillStyle = "rgba(13,10,24,0.92)";
-          ctx.fillRect(0, 0, w, h);
+        drawnTexture(600, 420, (ctx, w) => {
+          ctx.fillStyle = "rgba(20,8,14,0.9)";
+          ctx.fillRect(0, 0, w, 420);
+          neon(ctx, "ABOUT ME", w / 2, 70, font(700, 66), k.neonOrange, 12);
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.font = `500 30px ${MONO}`;
-          ctx.fillStyle = k.inkMuted;
-          ctx.fillText("OPEN SOURCE", w / 2, 70);
-          neon(ctx, "TIPTAP", w / 2, 175, font(700, 120), k.neonViolet, 7);
-          ctx.font = font(600, 50);
+          ctx.font = font(600, 40);
           ctx.fillStyle = k.ink;
-          ctx.fillText("2 PRs MERGED", w / 2, 300);
-          ctx.font = `500 30px ${MONO}`;
+          ctx.fillText(`${hero.name.first} ${hero.name.second}`.toUpperCase(), w / 2, 160);
+          ctx.font = `500 25px ${MONO}`;
           ctx.fillStyle = k.inkMuted;
-          ctx.fillText(`${about.stats[2]?.value ?? ""} STARS`, w / 2, 375);
+          hero.eyebrow.split(" · ").forEach((line, i) => ctx.fillText(line.toUpperCase(), w / 2, 230 + i * 48));
         }),
-        0.95,
+        1.05,
       ),
     [],
   );
   return (
-    <Hotspot id="plaque" label="Open source: Tiptap" station="open-source" halo={{ size: [0.86, 0.6, 0.08], pos: [x, y, z + 0.02], rot: [0, -0.35, 0] }}>
-      <group position={[x, y, z]} rotation={[0, -0.35, 0]}>
-        <Box s={[0.36, 0.035, 0.035]} p={[-0.28, 0.35, -0.02]} m={m.metal} />
-        <Cyl a={[0.005, 0.005, 0.1]} p={[-0.28, 0.3, -0.02]} m={m.metal} />
-        <Cyl a={[0.005, 0.005, 0.1]} p={[0.28, 0.3, -0.02]} m={m.metal} />
-        <Box s={[0.6, 0.035, 0.035]} p={[0.02, 0.35, -0.02]} m={m.metal} />
-        <Box s={[0.8, 0.52, 0.06]} p={[0, 0, 0]} m={m.wallDark} />
-        <mesh position={[0, 0, 0.032]} material={face}>
-          <planeGeometry args={[0.76, 0.46]} />
+    <group position={[x, 0, z]} rotation={[0, JUKEBOX_ROT, 0]}>
+      <Hotspot id="jukebox" label="About me" station="about" halo={{ size: [0.98, 1.68, 0.62], pos: [0, 0.84, 0] }}>
+        <pointLight color={k.warmLight} intensity={2.4} distance={3} decay={2} position={[0, 1.1, 0.7]} />
+        <Box s={[0.88, 0.04, 0.54]} p={[0, 0.02, 0]} m={m.chrome} />
+        <Box s={[0.86, 1.15, 0.52]} p={[0, 0.615, 0]} m={m.jukebox} />
+        {/* arched top */}
+        <mesh position={[0, 1.19, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.jukebox}>
+          <cylinderGeometry args={[0.43, 0.43, 0.52, 32, 1, false, -Math.PI / 2, Math.PI]} />
         </mesh>
+        {/* glowing tubes: the arch and both sides */}
+        <mesh position={[0, 1.19, 0.265]} material={m.tube}>
+          <torusGeometry args={[0.39, 0.024, 10, 40, Math.PI]} />
+        </mesh>
+        <Cyl a={[0.024, 0.024, 1.0]} p={[-0.39, 0.69, 0.265]} m={m.tube} />
+        <Cyl a={[0.024, 0.024, 1.0]} p={[0.39, 0.69, 0.265]} m={m.tube} />
+        {/* the selection window */}
+        <mesh position={[0, 0.98, 0.262]} material={selection}>
+          <planeGeometry args={[0.6, 0.42]} />
+        </mesh>
+        {/* speaker */}
+        <mesh position={[0, 0.42, 0.262]} material={m.black}>
+          <circleGeometry args={[0.17, 32]} />
+        </mesh>
+        <mesh position={[0, 0.42, 0.264]} material={m.chrome}>
+          <ringGeometry args={[0.165, 0.185, 32]} />
+        </mesh>
+      </Hotspot>
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ high scores = open source */
+
+export function ScoreBoard() {
+  const m = mats();
+  const [x, y, z] = SCOREBOARD;
+  const face = useMemo(
+    () =>
+      glowMap(
+        drawnTexture(1040, 720, (ctx, w) => {
+          ctx.fillStyle = "rgba(8,6,18,0.95)";
+          ctx.fillRect(0, 0, w, 720);
+          neon(ctx, "HIGH SCORES", w / 2, 95, font(700, 104), k.neonYellow, 14);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `500 32px ${MONO}`;
+          ctx.fillStyle = k.inkMuted;
+          ctx.fillText("OPEN SOURCE  ·  TIPTAP", w / 2, 200);
+          ctx.font = `600 46px ${MONO}`;
+          const rows: [string, string, string][] = [
+            ["1ST", "PR #7977", "MERGED"],
+            ["2ND", "PR #7998", "MERGED"],
+          ];
+          rows.forEach(([a, b, c], i) => {
+            const ry = 320 + i * 100;
+            ctx.textAlign = "left";
+            ctx.fillStyle = k.neonPink;
+            ctx.fillText(a, 120, ry);
+            ctx.fillStyle = k.ink;
+            ctx.fillText(b, 320, ry);
+            ctx.textAlign = "right";
+            ctx.fillStyle = k.neonGreen;
+            ctx.fillText(c, w - 120, ry);
+          });
+          ctx.textAlign = "center";
+          ctx.font = `500 34px ${MONO}`;
+          ctx.fillStyle = k.inkMuted;
+          ctx.fillText(`${about.stats[2]?.value ?? ""} STARS ON THE REPO`, w / 2, 610);
+        }),
+        1.0,
+      ),
+    [],
+  );
+  return (
+    <Hotspot id="scoreboard" label="Open source: Tiptap" station="open-source" halo={{ size: [1.42, 1.0, 0.1], pos: [x, y, z + 0.04] }}>
+      <group position={[x, y, z]}>
+        <Box s={[1.36, 0.94, 0.06]} p={[0, 0, 0]} m={m.wallDark} />
+        <mesh position={[0, 0, 0.032]} material={face}>
+          <planeGeometry args={[1.3, 0.9]} />
+        </mesh>
+        <Box s={[1.4, 0.022, 0.022]} p={[0, 0.48, 0.03]} m={m.neonYellow} />
+        <Box s={[1.4, 0.022, 0.022]} p={[0, -0.48, 0.03]} m={m.neonYellow} />
+        <Box s={[0.022, 0.98, 0.022]} p={[-0.7, 0, 0.03]} m={m.neonYellow} />
+        <Box s={[0.022, 0.98, 0.022]} p={[0.7, 0, 0.03]} m={m.neonYellow} />
       </group>
     </Hotspot>
   );
 }
 
-/* ------------------------------------------------------------------ mailbox = contact */
+/* ------------------------------------------------------------------ prize counter = contact */
 
-export function Mailbox() {
+export function PrizeCounter() {
   const m = mats();
-  const [x, , z] = MAILBOX;
-  const decal = useMemo(
+  const [x, , z] = COUNTER;
+  const sign = useMemo(
     () =>
       glowMap(
-        drawnTexture(512, 128, (ctx, w, h) => {
-          ctx.font = font(600, 64);
+        drawnTexture(720, 240, (ctx, w, h) => {
+          neon(ctx, "PRIZES", w / 2, h * 0.42, font(700, 110), k.neonGreen, 16);
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
+          ctx.font = `500 36px ${MONO}`;
           ctx.fillStyle = k.ink;
-          ctx.fillText("CONTACT", w / 2, h / 2 + 4);
+          ctx.fillText("CONTACT", w / 2, h * 0.84);
+        }),
+        1.3,
+      ),
+    [],
+  );
+  const prizes = useMemo(() => {
+    const r = rng(5);
+    return Array.from({ length: 9 }, (_, i) => ({
+      p: [-0.46 + i * 0.115, 0.92 + r() * 0.04, -0.08 + r() * 0.16] as V3,
+      s: 0.035 + r() * 0.025,
+      round: i % 2 === 0,
+      mat: i % 3,
+    }));
+  }, []);
+  return (
+    <group position={[x, 0, z]} rotation={[0, COUNTER_ROT, 0]}>
+      <Hotspot id="counter" label="Contact" station="contact" halo={{ size: [1.3, 1.62, 0.64], pos: [0, 0.81, 0] }}>
+        <pointLight color={k.warmLight} intensity={2} distance={2.8} decay={2} position={[0.2, 1.9, 0.8]} />
+        <Box s={[1.2, 0.85, 0.55]} p={[0, 0.425, 0]} m={m.counter} />
+        <Box s={[1.18, 0.022, 0.022]} p={[0, 0.83, 0.285]} m={m.neonPink} />
+        <Box s={[1.18, 0.022, 0.022]} p={[0, 0.1, 0.285]} m={m.neonViolet} />
+        {/* glass case of prizes */}
+        <Box s={[1.16, 0.36, 0.5]} p={[0, 1.03, 0]} m={m.glass} />
+        {([-0.57, 0.57] as const).map((px) =>
+          ([-0.24, 0.24] as const).map((pz) => <Box key={`${px}${pz}`} s={[0.018, 0.36, 0.018]} p={[px, 1.03, pz]} m={m.chrome} />),
+        )}
+        <Box s={[1.18, 0.02, 0.52]} p={[0, 1.22, 0]} m={m.chrome} />
+        {prizes.map((pr, i) =>
+          pr.round ? (
+            <mesh key={i} position={pr.p} material={m.prizes[pr.mat]!}>
+              <sphereGeometry args={[pr.s, 16, 16]} />
+            </mesh>
+          ) : (
+            <Box key={i} s={[pr.s * 1.6, pr.s * 1.6, pr.s * 1.6]} p={pr.p} r={[0, i * 0.5, 0]} m={m.prizes[pr.mat]!} />
+          ),
+        )}
+        {/* ticket dispenser */}
+        <Box s={[0.22, 0.3, 0.2]} p={[0.4, 1.38, -0.05]} m={m.changer} />
+        <Box s={[0.12, 0.05, 0.01]} p={[0.4, 1.45, 0.055]} m={m.ticket} />
+        <Box s={[0.06, 0.004, 0.22]} p={[0.4, 1.3, 0.12]} r={[0.5, 0, 0]} m={m.ticket} />
+        {/* sign on the counter front */}
+        <mesh position={[0, 0.47, 0.277]} material={sign}>
+          <planeGeometry args={[0.8, 0.27]} />
+        </mesh>
+      </Hotspot>
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ change machine (decor) */
+
+export function ChangeMachine() {
+  const m = mats();
+  const [x, , z] = CHANGER;
+  const label = useMemo(
+    () =>
+      glowMap(
+        drawnTexture(400, 120, (ctx, w, h) => {
+          neon(ctx, "CHANGE", w / 2, h / 2, font(700, 70), k.neonYellow, 10);
         }),
         1.1,
       ),
     [],
   );
   return (
-    <Hotspot id="mailbox" label="Contact" station="contact" halo={{ size: [0.46, 0.5, 0.66], pos: [x, 1.17, z] }}>
-      <pointLight color={k.bulbLight} intensity={2.2} distance={2.6} decay={2} position={[x + 0.35, 1.9, z + 0.6]} />
-      <group position={[x, 0, z]} rotation={[0, -0.5, 0]}>
-        <Box s={[0.08, 0.95, 0.08]} p={[0, 0.48, 0]} m={m.metal} />
-        <Box s={[0.34, 0.24, 0.52]} p={[0, 1.07, 0]} m={m.mailbox} />
-        <mesh position={[0, 1.19, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.mailbox}>
-          <cylinderGeometry args={[0.17, 0.17, 0.52, 24, 1, false, -Math.PI / 2, Math.PI]} />
-        </mesh>
-        <mesh position={[0, 1.13, 0.262]} material={m.black}>
-          <planeGeometry args={[0.3, 0.3]} />
-        </mesh>
-        <Box s={[0.02, 0.26, 0.02]} p={[0.18, 1.25, -0.12]} m={m.metal} />
-        <Box s={[0.015, 0.1, 0.16]} p={[0.18, 1.33, -0.05]} m={m.flag} />
-        <mesh position={[0.172, 1.08, 0]} rotation={[0, Math.PI / 2, 0]} material={decal}>
-          <planeGeometry args={[0.4, 0.1]} />
-        </mesh>
-      </group>
-    </Hotspot>
+    <group position={[x, 0, z]} rotation={[0, Math.PI / 2, 0]}>
+      <Box s={[0.5, 1.4, 0.4]} p={[0, 0.7, 0]} m={m.changer} />
+      <mesh position={[0, 1.25, 0.202]} material={label}>
+        <planeGeometry args={[0.42, 0.13]} />
+      </mesh>
+      <Box s={[0.16, 0.2, 0.01]} p={[0, 0.9, 0.205]} m={m.bezel} />
+      <Box s={[0.08, 0.02, 0.008]} p={[0, 0.92, 0.212]} m={m.coin} />
+      <Box s={[0.3, 0.1, 0.12]} p={[0, 0.45, 0.24]} m={m.black} />
+    </group>
   );
 }
 
-/* ------------------------------------------------------------------ signpost = navigation */
+/* ------------------------------------------------------------------ neon signs = navigation */
 
-const ARROWS: { label: string; station: "work" | "about" | "open-source" | "contact"; y: number; dir: 1 | -1; turn: number; tint: "awningA" | "awningB" | "trim" }[] = [
-  { label: "WORK", station: "work", y: 2.12, dir: 1, turn: -0.15, tint: "awningA" },
-  { label: "ABOUT", station: "about", y: 1.8, dir: -1, turn: 0.35, tint: "awningB" },
-  { label: "OPEN SOURCE", station: "open-source", y: 1.48, dir: 1, turn: 0.1, tint: "trim" },
-  { label: "CONTACT", station: "contact", y: 1.16, dir: -1, turn: -0.3, tint: "awningA" },
+const ARROWS: { label: string; tip: string; station: Station; y: number; z: number; dir: 1 | -1; color: string }[] = [
+  { label: "PLAY", tip: "Work", station: "work", y: 2.78, z: 0.3, dir: 1, color: k.neonPink },
+  { label: "HIGH SCORES", tip: "Open source", station: "open-source", y: 2.78, z: 1.55, dir: -1, color: k.neonYellow },
+  { label: "JUKEBOX", tip: "About me", station: "about", y: 2.42, z: 0.3, dir: 1, color: k.neonOrange },
+  { label: "PRIZES", tip: "Contact", station: "contact", y: 2.42, z: 1.55, dir: -1, color: k.neonGreen },
 ];
 
 function arrowGeometry(): THREE.ExtrudeGeometry {
-  const w = 0.98;
-  const h = 0.24;
+  const w = 1.0;
+  const h = 0.26;
   const s = new THREE.Shape();
   s.moveTo(-w / 2, -h / 2);
   s.lineTo(w / 2 - 0.12, -h / 2);
@@ -479,92 +563,48 @@ function Arrow({ a }: { a: (typeof ARROWS)[number] }) {
   const face = useMemo(
     () =>
       glowMap(
-        drawnTexture(512, 128, (ctx, w, h) => {
-          ctx.font = font(600, 62);
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = k.ink;
-          ctx.fillText(a.label, w / 2 - 20, h / 2 + 4);
+        drawnTexture(560, 128, (ctx, w, h) => {
+          neon(ctx, a.label, w / 2, h / 2 + 2, font(700, a.label.length > 8 ? 54 : 64), a.color, 10);
         }),
-        1.25,
+        1.3,
       ),
-    [a.label],
+    [a.label, a.color],
   );
-  const [x, , z] = SIGNPOST;
-  const offset = 0.47 * a.dir;
+  // On the left wall, facing into the room (+x).
   return (
-    <Hotspot
-      id={`sign-${a.station}`}
-      label={a.label.charAt(0) + a.label.slice(1).toLowerCase()}
-      station={a.station}
-      halo={{ size: [1.06, 0.3, 0.08], pos: [x + Math.cos(a.turn) * offset, a.y, z - Math.sin(a.turn) * offset], rot: [0, a.turn, 0] }}
-    >
-      <group position={[x, a.y, z]} rotation={[0, a.turn, 0]}>
-        <group position={[offset, 0, 0]} scale={[a.dir, 1, 1]}>
-          <mesh geometry={geo} material={m[a.tint]} />
+    <group position={[SIGNS_X + 0.03, a.y, a.z]} rotation={[0, Math.PI / 2, 0]}>
+      <Hotspot id={`sign-${a.station}`} label={a.tip} station={a.station} halo={{ size: [1.06, 0.32, 0.08], pos: [0, 0, 0] }}>
+        <group scale={[a.dir, 1, 1]}>
+          <mesh geometry={geo} material={m.wallDark} />
         </group>
-        <mesh position={[offset - 0.03 * a.dir, 0, 0.022]} material={face}>
-          <planeGeometry args={[0.82, 0.2]} />
+        <mesh position={[-0.03 * a.dir, 0, 0.022]} material={face}>
+          <planeGeometry args={[0.86, 0.2]} />
         </mesh>
-      </group>
-    </Hotspot>
+      </Hotspot>
+    </group>
   );
 }
 
-export function Signpost() {
-  const m = mats();
-  const [x, , z] = SIGNPOST;
+export function NeonSigns() {
   return (
-    <group>
-      <Cyl a={[0.05, 0.06, 2.55]} p={[x, 1.27, z]} m={m.metal} />
-      <Cyl a={[0.16, 0.2, 0.08]} p={[x, 0.04, z]} m={m.black} />
-      <mesh position={[x, 2.6, z]} material={m.tip}>
-        <sphereGeometry args={[0.045, 16, 16]} />
-      </mesh>
+    <>
       {ARROWS.map((a) => (
         <Arrow key={a.label} a={a} />
       ))}
-    </group>
-  );
-}
-
-/* ------------------------------------------------------------------ bulbs, stools, pole */
-
-function Bulb({ p, intensity }: { p: V3; intensity: number }) {
-  const m = mats();
-  const light = useRef<THREE.PointLight>(null);
-  useFrame(() => {
-    if (light.current) light.current.intensity = intensity * fx.power;
-  });
-  return (
-    <group position={p}>
-      <Cyl a={[0.004, 0.004, 0.28]} p={[0, 0.17, 0]} m={m.black} />
-      <Cyl a={[0.03, 0.03, 0.05]} p={[0, 0.04, 0]} m={m.metal} />
-      <mesh material={m.bulb}>
-        <sphereGeometry args={[0.065, 20, 20]} />
-      </mesh>
-      <pointLight ref={light} color={k.bulbLight} intensity={0} distance={5.5} decay={2} />
-    </group>
-  );
-}
-
-export function Bulbs() {
-  return (
-    <>
-      <Bulb p={[-0.48, 2.28, 1.12]} intensity={5} />
-      <Bulb p={[0.48, 2.28, 1.12]} intensity={5} />
     </>
   );
 }
 
-function Stool({ x }: { x: number }) {
+/* ------------------------------------------------------------------ stools by the counter */
+
+function Stool({ p }: { p: V3 }) {
   const m = mats();
   return (
-    <group position={[x, 0, 1.3]}>
-      <Cyl a={[0.18, 0.17, 0.06]} p={[0, 0.66, 0]} m={m.stool} />
-      <Cyl a={[0.025, 0.025, 0.6]} p={[0, 0.34, 0]} m={m.metal} />
-      <Cyl a={[0.15, 0.17, 0.03]} p={[0, 0.03, 0]} m={m.metal} />
-      <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.metal}>
+    <group position={p}>
+      <Cyl a={[0.18, 0.17, 0.06]} p={[0, 0.66, 0]} m={m.prizes[0]!} />
+      <Cyl a={[0.025, 0.025, 0.6]} p={[0, 0.34, 0]} m={m.chrome} />
+      <Cyl a={[0.15, 0.17, 0.03]} p={[0, 0.03, 0]} m={m.chrome} />
+      <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.chrome}>
         <torusGeometry args={[0.11, 0.008, 8, 24]} />
       </mesh>
     </group>
@@ -574,82 +614,9 @@ function Stool({ x }: { x: number }) {
 export function Stools() {
   return (
     <>
-      <Stool x={-0.55} />
-      <Stool x={0.4} />
+      <Stool p={[1.55, 0, 2.15]} />
+      <Stool p={[0.25, 0, 0.1]} />
     </>
-  );
-}
-
-export function PoleAndCable() {
-  const m = mats();
-  const cable = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(1.45, 3.45, 0.82),
-      new THREE.Vector3(2.4, 3.05, -0.4),
-      new THREE.Vector3(3.6, 3.95, -1.6),
-    ]);
-    return new THREE.TubeGeometry(curve, 40, 0.008, 6, false);
-  }, []);
-  const cable2 = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(3.6, 3.8, -1.6),
-      new THREE.Vector3(1.0, 3.6, -3.5),
-      new THREE.Vector3(-3.5, 4.4, -4.5),
-    ]);
-    return new THREE.TubeGeometry(curve, 40, 0.008, 6, false);
-  }, []);
-  return (
-    <group>
-      <Cyl a={[0.07, 0.09, 4.4]} p={[3.6, 2.2, -1.6]} m={m.wallDark} />
-      <Box s={[0.9, 0.06, 0.06]} p={[3.6, 4.0, -1.6]} m={m.wallDark} />
-      <mesh geometry={cable} material={m.black} />
-      <mesh geometry={cable2} material={m.black} />
-    </group>
-  );
-}
-
-/* ------------------------------------------------------------------ the city behind */
-
-export function Skyline() {
-  const m = mats();
-  const { boxes, windows } = useMemo(() => {
-    const r = rng(7);
-    const boxes: { p: V3; s: V3 }[] = [];
-    const pos: number[] = [];
-    const col: number[] = [];
-    const warm = new THREE.Color(k.windowWarm);
-    const cool = new THREE.Color(k.windowCool);
-    for (let i = 0; i < 38; i++) {
-      const w = 1.2 + r() * 2.2;
-      const h = 1.5 + r() * 6;
-      const d = 1 + r() * 2;
-      const x = -18 + i * 0.95 + r() * 0.6;
-      const z = -11 - r() * 8;
-      boxes.push({ p: [x, h / 2, z], s: [w, h, d] });
-      const n = Math.floor(h * w * 0.9);
-      for (let j = 0; j < n; j++) {
-        if (r() > 0.42) continue;
-        pos.push(x - w / 2 + 0.2 + r() * (w - 0.4), 0.5 + r() * (h - 0.8), z + d / 2 + 0.02);
-        const c = r() > 0.25 ? warm : cool;
-        col.push(c.r, c.g, c.b);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    return { boxes, windows: g };
-  }, []);
-  const winMat = useMemo(
-    () => new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 0.8, sizeAttenuation: true }),
-    [],
-  );
-  return (
-    <group>
-      {boxes.map((b, i) => (
-        <Box key={i} s={b.s} p={b.p} m={m.skyline} />
-      ))}
-      <points geometry={windows} material={winMat} />
-    </group>
   );
 }
 
@@ -661,9 +628,9 @@ export function Dust({ count }: { count: number }) {
     const r = rng(11);
     const p = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      p[i * 3] = -2.4 + r() * 4.8;
+      p[i * 3] = ROOM.x0 + 0.2 + r() * (ROOM.x1 - ROOM.x0 - 0.4);
       p[i * 3 + 1] = 0.2 + r() * 3;
-      p[i * 3 + 2] = -0.9 + r() * 2.8;
+      p[i * 3 + 2] = ROOM.z0 + 0.2 + r() * (ROOM.z1 - ROOM.z0 - 0.4);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(p, 3));
@@ -690,7 +657,6 @@ export function Dust({ count }: { count: number }) {
       a.setY(i, y);
     }
     a.needsUpdate = true;
-    if (ref.current) ref.current.rotation.y += dt * 0.01;
   });
   return <points ref={ref} geometry={geo} material={mat} />;
 }

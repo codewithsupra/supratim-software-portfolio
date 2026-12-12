@@ -285,7 +285,7 @@ export const footer = {
   elsewhereLabel: "Elsewhere",
   backToTop: "Back to top",
   copyright: "© 2026 Supratim Sarkar. All rights reserved.",
-  builtWith: "Built with Next.js, Three.js & WebGL. Scene inspired by Jesse Zhou's ramen shop portfolio; résumé view adapted from Jacinto Wong's portfolio.",
+  builtWith: "Built with Next.js, Three.js & WebGL. Arcade scene inspired by Jesse Zhou's ramen shop portfolio; résumé view adapted from Jacinto Wong's portfolio.",
 };
 
 export const site = {

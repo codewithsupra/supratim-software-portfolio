@@ -64,7 +64,57 @@ export function neon(
   ctx.fillText(text, x, y);
 }
 
-/** Radial alpha: see-through near the kiosk (the wet reflection), opaque towards the edges. */
+/**
+ * Arcade carpet: a dark ground scattered with neon squiggles, triangles and rings, drawn
+ * once from a fixed seed and tiled across the room.
+ */
+export function carpetTexture(colors: { base: string; marks: string[] }): THREE.CanvasTexture {
+  const tex = drawnTexture(512, 512, (ctx, w, h) => {
+    let s = 20261212;
+    const r = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    ctx.fillStyle = colors.base;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 46; i++) {
+      const x = r() * w;
+      const y = r() * h;
+      const c = colors.marks[i % colors.marks.length]!;
+      ctx.strokeStyle = c;
+      ctx.fillStyle = c;
+      ctx.globalAlpha = 0.55 + r() * 0.35;
+      const kind = i % 3;
+      if (kind === 0) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let j = 1; j <= 4; j++) ctx.lineTo(x + j * 14, y + (j % 2 ? -12 : 12));
+        ctx.stroke();
+      } else if (kind === 1) {
+        const a = r() * Math.PI * 2;
+        ctx.beginPath();
+        for (let j = 0; j < 3; j++) {
+          const t = a + (j * Math.PI * 2) / 3;
+          ctx.lineTo(x + Math.cos(t) * 16, y + Math.sin(t) * 16);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, 10 + r() * 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+/** Radial alpha: see-through near the centre (the reflection), opaque towards the edges. */
 export function floorAlpha(): THREE.CanvasTexture {
   return drawnTexture(512, 512, (ctx, w, h) => {
     const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);

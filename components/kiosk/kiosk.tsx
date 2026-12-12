@@ -72,8 +72,8 @@ function Intro({ webgl }: { webgl: boolean | null }) {
         </div>
         <p className="mono-label mt-7 hidden text-muted lg:block">
           {webgl === false
-            ? "This browser can't draw the 3D kiosk. Everything is in the menu above."
-            : "Drag to look around · click a TV, the radio, the mailbox or a sign"}
+            ? "This browser can't draw the 3D arcade. Everything is in the menu above."
+            : "Drag to look around · click a cabinet, the jukebox or a sign"}
         </p>
       </div>
     </div>
@@ -109,9 +109,9 @@ function Outline() {
 }
 
 /**
- * The home page: a neon repair kiosk at night. Each set behind the counter is a project,
- * the radio is About, the lightbox is the Tiptap work, the mailbox is Contact and the
- * signpost points to all four. Every station is also one click away in the top bar, and
+ * The home page: a retro arcade at night. Each cabinet is a project, the jukebox is
+ * About, the high-score board is the Tiptap work, the prize counter is Contact and the
+ * neon wall signs point to all four. Every station is also one click away in the top bar, and
  * the same content reads top to bottom in the Résumé view.
  */
 export function Kiosk() {
@@ -155,7 +155,7 @@ export function Kiosk() {
         <button
           type="button"
           onClick={() => go("overview")}
-          aria-label={`${site.name}, back to the kiosk`}
+          aria-label={`${site.name}, back to the arcade`}
           className="shrink-0 whitespace-nowrap font-display text-lg font-semibold tracking-tight"
         >
           <span className="sm:hidden">{site.logo}</span>
