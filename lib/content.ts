@@ -12,7 +12,7 @@ export interface Project {
   /** Absent for projects with nothing to open in a browser (Termpilot is a CLI). */
   liveUrl?: string;
   liveLabel?: string;
-  /** Absent when the repository is private (Cairn, Coin Pulse). */
+  /** Absent when the repository is private (Cairn). */
   githubUrl?: string;
   /** Absent when there is no web page to capture; `diagram` is shown instead. */
   screenshot?: string;
@@ -173,20 +173,8 @@ export const projects: Project[] = [
     alt: "Verdict — comparison of two prompt revisions with a confidence interval and verdict",
   },
   {
-    id: "coinpulse",
-    index: "07",
-    title: "Coin Pulse",
-    tags: ["Real-time data", "2026"],
-    description:
-      "A crypto market tracker on CoinGecko data: candlestick charts, trending coins, categories, search and a currency converter. Coin pages stream live prices, trades and candles over a WebSocket, while the rest is cached on the server for a minute.",
-    tech: ["Next.js", "TypeScript", "WebSockets", "Lightweight Charts"],
-    liveUrl: "https://coin-pulse-one-rho.vercel.app",
-    screenshot: "/coinpulse.jpg",
-    alt: "Coin Pulse — Bitcoin candlestick chart beside a list of trending coins",
-  },
-  {
     id: "persona",
-    index: "08",
+    index: "07",
     title: "Persona Assist",
     tags: ["AI agent", "Telegram", "2026"],
     description:
@@ -199,7 +187,7 @@ export const projects: Project[] = [
   },
   {
     id: "termpilot",
-    index: "09",
+    index: "08",
     title: "Termpilot",
     tags: ["AI agent", "CLI", "2026"],
     description:

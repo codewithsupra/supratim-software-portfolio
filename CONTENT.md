@@ -49,9 +49,9 @@ I'm looking for a junior or mid-level role on a team that cares about the parts 
 
 ## Projects
 
-Nine projects, chosen by Supratim on 2026-12-12. Every URL returned 200 on
-2026-12-12. Facts come from each project's README or, for Coin Pulse (private
-repo), from its code.
+Eight projects, chosen by Supratim on 2026-12-12. Every URL returned 200 on
+2026-12-12. Facts come from each project's README or, for private repos,
+from their code.
 
 | # | Title | Tags | Live | GitHub | Screenshot |
 |---|---|---|---|---|---|
@@ -61,9 +61,8 @@ repo), from its code.
 | 04 | PawK9 | SaaS · Payments · 2026 | https://pawk9.vercel.app | codewithsupra/pawk9 | `/pawk9.jpg` |
 | 05 | Cairn | AI · Code editor · 2026 | https://cairn-swart-beta.vercel.app/try ("Try without signing in") | private repo, no link | `/cairn.jpg` |
 | 06 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-demo.onrender.com | codewithsupra/verdict | `/verdict.jpg` |
-| 07 | Coin Pulse | Real-time data · 2026 | https://coin-pulse-one-rho.vercel.app | private repo, no link | `/coinpulse.jpg` |
-| 08 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
-| 09 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
+| 07 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
+| 08 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
 
 Termpilot must always carry its credit: "Built by following Code with
 Antonio's nightcode tutorial; the README lists what I added or changed."
