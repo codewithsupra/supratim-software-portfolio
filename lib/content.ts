@@ -12,7 +12,7 @@ export interface Project {
   /** Absent for projects with nothing to open in a browser (Termpilot is a CLI). */
   liveUrl?: string;
   liveLabel?: string;
-  /** Absent when the repository is private (Cairn). */
+  /** Absent when the repository is private. */
   githubUrl?: string;
   /** Absent when there is no web page to capture; `diagram` is shown instead. */
   screenshot?: string;
@@ -147,17 +147,18 @@ export const projects: Project[] = [
     alt: "PawK9 — landing page with the pet dashboard and a Get Started button",
   },
   {
-    id: "cairn",
+    id: "inkling",
     index: "05",
-    title: "Cairn",
-    tags: ["AI", "Code editor", "2026"],
+    title: "Inkling",
+    tags: ["AI", "Notes", "2026"],
     description:
-      "A browser-based AI workbench: describe what you want, an agent assembles the files, and you edit them in a live CodeMirror editor beside an in-browser preview. There is a no-login playground to try it.",
-    tech: ["Next.js", "Convex", "Clerk", "Inngest"],
-    liveUrl: "https://cairn-swart-beta.vercel.app/try",
-    liveLabel: "Try without signing in",
-    screenshot: "/cairn.jpg",
-    alt: "Cairn — code editor with a live preview and an AI prompt bar",
+      "A Notion-style notes app with two AI features: ask across all your pages and get answers that cite and highlight the exact block they came from, and a writing assistant whose output stays a draft until you accept it. Every visitor gets a private demo workspace with no sign-up.",
+    tech: ["React", "TypeScript", "Supabase", "pgvector"],
+    liveUrl: "https://inklingdev.netlify.app",
+    liveLabel: "Try the demo",
+    githubUrl: "https://github.com/codewithsupra/inkling",
+    screenshot: "/inkling.jpg",
+    alt: "Inkling — notes editor with a page sidebar and a sample welcome page",
   },
   {
     id: "verdict",

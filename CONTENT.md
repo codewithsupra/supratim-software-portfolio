@@ -59,7 +59,7 @@ from their code.
 | 02 | MailMind | AI · Gmail API · 2026 | https://mailmind-iota.vercel.app ("Try the demo") | codewithsupra/mailmind | `/mailmind.jpg` |
 | 03 | Daybrief | AI · Gmail API · 2026 | https://daybrief-puce.vercel.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
 | 04 | PawK9 | SaaS · Payments · 2026 | https://pawk9.vercel.app | codewithsupra/pawk9 | `/pawk9.jpg` |
-| 05 | Cairn | AI · Code editor · 2026 | https://cairn-swart-beta.vercel.app/try ("Try without signing in") | private repo, no link | `/cairn.jpg` |
+| 05 | Inkling | AI · Notes · 2026 | https://inklingdev.netlify.app ("Try the demo") | codewithsupra/inkling | `/inkling.jpg` |
 | 06 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-demo.onrender.com | codewithsupra/verdict | `/verdict.jpg` |
 | 07 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
 | 08 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
