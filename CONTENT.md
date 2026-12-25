@@ -57,11 +57,11 @@ repo), from its code.
 |---|---|---|---|---|---|
 | 01 | Sponsorbound | AI · Data pipeline · 2026 | https://sponsorbound.onrender.com | codewithsupra/h1bound | `/sponsorbound.jpg` |
 | 02 | MailMind | AI · Gmail API · 2026 | https://mailmind-iota.vercel.app ("Try the demo") | codewithsupra/mailmind | `/mailmind.jpg` |
-| 03 | Daybrief | AI · Gmail API · 2026 | https://daybrief-supratim.netlify.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
-| 04 | PawK9 | SaaS · Payments · 2026 | https://pawk9-supratim.netlify.app | codewithsupra/pawk9 | `/pawk9.jpg` |
-| 05 | Cairn | AI · Code editor · 2026 | https://cairn-supratim.netlify.app/try ("Try without signing in") | private repo, no link | `/cairn.jpg` |
+| 03 | Daybrief | AI · Gmail API · 2026 | https://daybrief-puce.vercel.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
+| 04 | PawK9 | SaaS · Payments · 2026 | https://pawk9.vercel.app | codewithsupra/pawk9 | `/pawk9.jpg` |
+| 05 | Cairn | AI · Code editor · 2026 | https://cairn-swart-beta.vercel.app/try ("Try without signing in") | private repo, no link | `/cairn.jpg` |
 | 06 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-demo.onrender.com | codewithsupra/verdict | `/verdict.jpg` |
-| 07 | Coin Pulse | Real-time data · 2026 | https://coin-pulse-supratim.netlify.app | private repo, no link | `/coinpulse.jpg` |
+| 07 | Coin Pulse | Real-time data · 2026 | https://coin-pulse-one-rho.vercel.app | private repo, no link | `/coinpulse.jpg` |
 | 08 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
 | 09 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
 

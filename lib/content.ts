@@ -127,7 +127,7 @@ export const projects: Project[] = [
     description:
       "Reads your Gmail and where your browsing time went, then emails a ranked plan every morning. It drafts replies into Gmail but never sends mail, and a Chrome extension records time per site without page contents.",
     tech: ["Next.js", "TypeScript", "Neon Postgres", "Chrome extension"],
-    liveUrl: "https://daybrief-supratim.netlify.app/demo",
+    liveUrl: "https://daybrief-puce.vercel.app/demo",
     liveLabel: "Try the demo",
     githubUrl: "https://github.com/codewithsupra/daybrief",
     screenshot: "/daybrief.jpg",
@@ -141,7 +141,7 @@ export const projects: Project[] = [
     description:
       "A pet-daycare dashboard that takes paid bookings through Stripe Connect. A booking is confirmed only by Stripe's webhook after checking the exact amount, duplicate payments are refunded automatically, and row locks stop two requests booking the same stay.",
     tech: ["Next.js", "TypeScript", "Prisma", "Stripe Connect"],
-    liveUrl: "https://pawk9-supratim.netlify.app",
+    liveUrl: "https://pawk9.vercel.app",
     githubUrl: "https://github.com/codewithsupra/pawk9",
     screenshot: "/pawk9.jpg",
     alt: "PawK9 — landing page with the pet dashboard and a Get Started button",
@@ -154,7 +154,7 @@ export const projects: Project[] = [
     description:
       "A browser-based AI workbench: describe what you want, an agent assembles the files, and you edit them in a live CodeMirror editor beside an in-browser preview. There is a no-login playground to try it.",
     tech: ["Next.js", "Convex", "Clerk", "Inngest"],
-    liveUrl: "https://cairn-supratim.netlify.app/try",
+    liveUrl: "https://cairn-swart-beta.vercel.app/try",
     liveLabel: "Try without signing in",
     screenshot: "/cairn.jpg",
     alt: "Cairn — code editor with a live preview and an AI prompt bar",
@@ -180,7 +180,7 @@ export const projects: Project[] = [
     description:
       "A crypto market tracker on CoinGecko data: candlestick charts, trending coins, categories, search and a currency converter. Coin pages stream live prices, trades and candles over a WebSocket, while the rest is cached on the server for a minute.",
     tech: ["Next.js", "TypeScript", "WebSockets", "Lightweight Charts"],
-    liveUrl: "https://coin-pulse-supratim.netlify.app",
+    liveUrl: "https://coin-pulse-one-rho.vercel.app",
     screenshot: "/coinpulse.jpg",
     alt: "Coin Pulse — Bitcoin candlestick chart beside a list of trending coins",
   },
