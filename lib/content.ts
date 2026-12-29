@@ -154,7 +154,7 @@ export const projects: Project[] = [
     description:
       "A Notion-style notes app with two AI features: ask across all your pages and get answers that cite and highlight the exact block they came from, and a writing assistant whose output stays a draft until you accept it. Every visitor gets a private demo workspace with no sign-up.",
     tech: ["React", "TypeScript", "Supabase", "pgvector"],
-    liveUrl: "https://inklingdev.netlify.app",
+    liveUrl: "https://inkling-liard-two.vercel.app",
     liveLabel: "Try the demo",
     githubUrl: "https://github.com/codewithsupra/inkling",
     screenshot: "/inkling.jpg",
