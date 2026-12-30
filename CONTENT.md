@@ -16,7 +16,7 @@ Every claim traces to a verified fact; every URL was loaded before it went in.
 
 ### Stats
 
-- **8** — Live products, shipped in 2026
+- **9** — Live products, shipped in 2026
 - **2** — Merged pull requests in Tiptap
 - **39K** — Stars on the repo they landed in (39,070 on 2026-11-18)
 
@@ -49,20 +49,21 @@ I'm looking for a junior or mid-level role on a team that cares about the parts 
 
 ## Projects
 
-Eight projects, chosen by Supratim on 2026-12-12. Every URL returned 200 on
-2026-12-12. Facts come from each project's README or, for private repos,
+Nine projects, chosen by Supratim (Image API added 2026-12-30). Every URL returned 200 when
+it went in. Facts come from each project's README or, for private repos,
 from their code.
 
 | # | Title | Tags | Live | GitHub | Screenshot |
 |---|---|---|---|---|---|
 | 01 | Sponsorbound | AI · Data pipeline · 2026 | https://sponsorbound.onrender.com | codewithsupra/h1bound | `/sponsorbound.jpg` |
-| 02 | MailMind | AI · Gmail API · 2026 | https://mailmind-iota.vercel.app ("Try the demo") | codewithsupra/mailmind | `/mailmind.jpg` |
-| 03 | Daybrief | AI · Gmail API · 2026 | https://daybrief-puce.vercel.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
-| 04 | PawK9 | SaaS · Payments · 2026 | https://pawk9.vercel.app | codewithsupra/pawk9 | `/pawk9.jpg` |
-| 05 | Inkling | AI · Notes · 2026 | https://inkling-liard-two.vercel.app ("Try the demo") | codewithsupra/inkling | `/inkling.jpg` |
-| 06 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-demo.onrender.com | codewithsupra/verdict | `/verdict.jpg` |
-| 07 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
-| 08 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
+| 02 | Image API | Backend · Queues · 2026 | https://image-api-playground.vercel.app ("Try the playground") | codewithsupra/image-api | `/image-api.jpg` |
+| 03 | MailMind | AI · Gmail API · 2026 | https://mailmind-iota.vercel.app ("Try the demo") | codewithsupra/mailmind | `/mailmind.jpg` |
+| 04 | Daybrief | AI · Gmail API · 2026 | https://daybrief-puce.vercel.app/demo ("Try the demo") | codewithsupra/daybrief | `/daybrief.jpg` |
+| 05 | PawK9 | SaaS · Payments · 2026 | https://pawk9.vercel.app | codewithsupra/pawk9 | `/pawk9.jpg` |
+| 06 | Inkling | AI · Notes · 2026 | https://inkling-liard-two.vercel.app ("Try the demo") | codewithsupra/inkling | `/inkling.jpg` |
+| 07 | Verdict | LLM Evals · Statistics · 2026 | https://verdict-demo.onrender.com | codewithsupra/verdict | `/verdict.jpg` |
+| 08 | Persona Assist | AI agent · Telegram · 2026 | https://ai-assistant-d2gc.onrender.com | codewithsupra/ai-assistant | `/persona.jpg` |
+| 09 | Termpilot | AI agent · CLI · 2026 | none (terminal app) | codewithsupra/termpilot | none: shows the README's architecture diagram |
 
 Termpilot must always carry its credit: "Built by following Code with
 Antonio's nightcode tutorial; the README lists what I added or changed."

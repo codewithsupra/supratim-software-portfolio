@@ -35,7 +35,7 @@ export const about = {
   eyebrow: "About me",
   heading: "An engineer who proves guarantees instead of asserting them.",
   stats: [
-    { value: "8", label: "Live products, shipped in 2026" },
+    { value: "9", label: "Live products, shipped in 2026" },
     { value: "2", label: "Merged pull requests in Tiptap" },
     { value: "39K", label: "Stars on the repo they landed in" },
   ],
@@ -106,8 +106,22 @@ export const projects: Project[] = [
     alt: "Sponsorbound — landing page with a map of licensed visa sponsors across the UK, Netherlands and Ireland",
   },
   {
-    id: "mailmind",
+    id: "image-api",
     index: "02",
+    title: "Image API",
+    tags: ["Backend", "Queues", "2026"],
+    description:
+      "An API that resizes, compresses and converts images in background jobs, with usage credits and a public playground. Postgres is the source of truth, so a job survives a worker crash or a wiped queue, and 50 simultaneous requests with 10 credits left create exactly 10 jobs.",
+    tech: ["Fastify", "TypeScript", "PostgreSQL", "Redis + BullMQ"],
+    liveUrl: "https://image-api-playground.vercel.app",
+    liveLabel: "Try the playground",
+    githubUrl: "https://github.com/codewithsupra/image-api",
+    screenshot: "/image-api.jpg",
+    alt: "Image API — playground with sample paintings to convert, format and quality controls, and the matching curl command",
+  },
+  {
+    id: "mailmind",
+    index: "03",
     title: "MailMind",
     tags: ["AI", "Gmail API", "2026"],
     description:
@@ -121,7 +135,7 @@ export const projects: Project[] = [
   },
   {
     id: "daybrief",
-    index: "03",
+    index: "04",
     title: "Daybrief",
     tags: ["AI", "Gmail API", "2026"],
     description:
@@ -135,7 +149,7 @@ export const projects: Project[] = [
   },
   {
     id: "pawk9",
-    index: "04",
+    index: "05",
     title: "PawK9",
     tags: ["SaaS", "Payments", "2026"],
     description:
@@ -148,7 +162,7 @@ export const projects: Project[] = [
   },
   {
     id: "inkling",
-    index: "05",
+    index: "06",
     title: "Inkling",
     tags: ["AI", "Notes", "2026"],
     description:
@@ -162,7 +176,7 @@ export const projects: Project[] = [
   },
   {
     id: "verdict",
-    index: "06",
+    index: "07",
     title: "Verdict",
     tags: ["LLM Evals", "Statistics", "2026"],
     description:
@@ -175,7 +189,7 @@ export const projects: Project[] = [
   },
   {
     id: "persona",
-    index: "07",
+    index: "08",
     title: "Persona Assist",
     tags: ["AI agent", "Telegram", "2026"],
     description:
@@ -188,7 +202,7 @@ export const projects: Project[] = [
   },
   {
     id: "termpilot",
-    index: "08",
+    index: "09",
     title: "Termpilot",
     tags: ["AI agent", "CLI", "2026"],
     description:
@@ -282,7 +296,7 @@ export const site = {
   logo: "SS",
   title: "Supratim Sarkar — Software Engineer",
   description:
-    "Software engineer building AI products that stay honest when things go wrong. Eight live products, shipped in 2026.",
+    "Software engineer building AI products that stay honest when things go wrong. Nine live products, shipped in 2026.",
   githubUrl: "https://github.com/codewithsupra",
   navLinks: [
     { label: "About", href: "#about" },
